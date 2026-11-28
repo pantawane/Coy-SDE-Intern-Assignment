@@ -1,67 +1,176 @@
 "use client";
-import {useCallback,useEffect,useRef,useState} from "react";
-import {validSwipe,type Swipe,type Profile,type Match,type Decision} from "@/lib/contracts";
-import {feed,swipe,RequestError} from "./client";
-const key="coy.pending.v1";
-function stored():Swipe|null{
- try {const value=JSON.parse(sessionStorage.getItem(key) ?? "null");if(validSwipe(value))return value;sessionStorage.removeItem(key);}catch{}
- return null;
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  validSwipe,
+  type Swipe,
+  type Profile,
+  type Match,
+  type Decision,
+} from "@/lib/contracts";
+import { feed, swipe, RequestError } from "./client";
+const key = "coy.pending.v1";
+function stored(): Swipe | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(key) ?? "null");
+    if (validSwipe(value)) return value;
+    sessionStorage.removeItem(key);
+  } catch {}
+  return null;
 }
-function keep(input:Swipe|null){try{if(input)sessionStorage.setItem(key,JSON.stringify(input));else sessionStorage.removeItem(key);}catch{}}
-export function useDeck(){
- const [profiles,setProfiles]=useState<Profile[]>([]),[loading,setLoading]=useState(true);
- const [error,setError]=useState(""),[notice,setNotice]=useState(""),[match,setMatch]=useState<Match|null>(null);
- const [exit,setExit]=useState<Decision|null>(null),[pending,setPending]=useState<Swipe|null>(null);
- const op=useRef<Swipe|null>(null),busy=useRef(false),generation=useRef(0),reads=useRef(0),booted=useRef(false);
- const channel=useRef<BroadcastChannel|null>(null);
- const refresh=useCallback(async()=>{
-   const seq=++reads.current, gen=generation.current;
-   try{const rows=await feed();if(seq===reads.current && gen===generation.current){setProfiles(rows);setError("");}}
-   catch{if(seq===reads.current && gen===generation.current)setError("We couldn’t load your profiles.");}
-   finally{if(seq===reads.current && gen===generation.current)setLoading(false);}
- },[]);
- const settle=useCallback(async(input:Swipe,boot:boolean)=>{
-   const gen=generation.current;
-   busy.current=true;op.current=input;setPending(input);setError("");setNotice("");reads.current++;
-   if(!boot)setExit(input.decision);
-   try{
-     const [result]=await Promise.all([swipe(input),new Promise<void>(r=>setTimeout(r,boot || window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:240))]);
-     if(gen!==generation.current)return;
-     keep(null);op.current=null;setPending(null);setExit(null);
-     setProfiles(rows=>rows.filter(p=>p.id!==input.profileId));
-     if(result.createdMatch)setMatch(result.match);
-     setNotice(input.decision==="like"?"Like saved.":"Pass saved.");
-     channel.current?.postMessage("swipe");
-     if(boot)await refresh();
-   }catch(e){
-     if(gen!==generation.current)return;
-     setExit(null);
-     if(e instanceof RequestError && [400,404,409].includes(e.status)){
-       keep(null);op.current=null;setPending(null);setNotice(e.message);
-       await refresh();
-     }else{setLoading(false);setError("We couldn’t confirm your swipe.");}
-   }finally{if(gen===generation.current){busy.current=false;booted.current=!op.current;}}
- },[refresh]);
- useEffect(()=>{
-   generation.current++;booted.current=false;
-   const start=async()=>{const saved=stored();const gen=generation.current;
-     if(saved){await settle(saved,true);}else{await refresh();if(gen===generation.current)booted.current=true;}
-   };
-   void start();
-   const sync=()=>{if(booted.current && !busy.current && !op.current)void refresh();};
-   if(typeof BroadcastChannel!=="undefined"){channel.current=new BroadcastChannel("coy-discover");channel.current.onmessage=sync;}
-   window.addEventListener("focus",sync);
-   return ()=>{generation.current++;reads.current++;channel.current?.close();channel.current=null;window.removeEventListener("focus",sync);};
- },[refresh,settle]);
- function decide(id:string,decision:Decision){
-   if(!booted.current || busy.current || op.current || match || profiles[0]?.id!==id)return;
-   const input={profileId:id,decision,requestId:crypto.randomUUID()};
-   keep(input);void settle(input,false);
- }
- function retry(){
-   if(busy.current)return;
-   if(op.current)void settle(op.current,!booted.current && !profiles.length);
-   else {setLoading(true);void refresh();}
- }
- return {profiles,loading,error,notice,match,closeMatch:()=>setMatch(null),exit,pending,decide,retry};
+function keep(input: Swipe | null) {
+  try {
+    if (input) sessionStorage.setItem(key, JSON.stringify(input));
+    else sessionStorage.removeItem(key);
+  } catch {}
+}
+export function useDeck() {
+  const [profiles, setProfiles] = useState<Profile[]>([]),
+    [loading, setLoading] = useState(true);
+  const [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [match, setMatch] = useState<Match | null>(null);
+  const [exit, setExit] = useState<Decision | null>(null),
+    [pending, setPending] = useState<Swipe | null>(null);
+  const op = useRef<Swipe | null>(null),
+    busy = useRef(false),
+    generation = useRef(0),
+    reads = useRef(0),
+    booted = useRef(false);
+  const channel = useRef<BroadcastChannel | null>(null);
+  const refresh = useCallback(async () => {
+    const seq = ++reads.current,
+      gen = generation.current;
+    try {
+      const rows = await feed();
+      if (seq === reads.current && gen === generation.current) {
+        setProfiles(rows);
+        setError("");
+      }
+    } catch {
+      if (seq === reads.current && gen === generation.current)
+        setError("We couldn’t load your profiles.");
+    } finally {
+      if (seq === reads.current && gen === generation.current)
+        setLoading(false);
+    }
+  }, []);
+  const settle = useCallback(
+    async (input: Swipe, boot: boolean) => {
+      const gen = generation.current;
+      busy.current = true;
+      op.current = input;
+      setPending(input);
+      setError("");
+      setNotice("");
+      reads.current++;
+      if (!boot) setExit(input.decision);
+      try {
+        const [result] = await Promise.all([
+          swipe(input),
+          new Promise<void>((r) =>
+            setTimeout(
+              r,
+              boot ||
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? 0
+                : 240,
+            ),
+          ),
+        ]);
+        if (gen !== generation.current) return;
+        keep(null);
+        op.current = null;
+        setPending(null);
+        setExit(null);
+        setProfiles((rows) => rows.filter((p) => p.id !== input.profileId));
+        if (result.createdMatch) setMatch(result.match);
+        setNotice(input.decision === "like" ? "Like saved." : "Pass saved.");
+        channel.current?.postMessage("swipe");
+        if (boot) await refresh();
+      } catch (e) {
+        if (gen !== generation.current) return;
+        setExit(null);
+        if (e instanceof RequestError && [400, 404, 409].includes(e.status)) {
+          keep(null);
+          op.current = null;
+          setPending(null);
+          setNotice(e.message);
+          await refresh();
+        } else {
+          setLoading(false);
+          setError("We couldn’t confirm your swipe.");
+        }
+      } finally {
+        if (gen === generation.current) {
+          busy.current = false;
+          booted.current = !op.current;
+        }
+      }
+    },
+    [refresh],
+  );
+  useEffect(() => {
+    generation.current++;
+    booted.current = false;
+    const start = async () => {
+      const saved = stored();
+      const gen = generation.current;
+      if (saved) {
+        await settle(saved, true);
+      } else {
+        await refresh();
+        if (gen === generation.current) booted.current = true;
+      }
+    };
+    void start();
+    const sync = () => {
+      if (booted.current && !busy.current && !op.current) void refresh();
+    };
+    if (typeof BroadcastChannel !== "undefined") {
+      channel.current = new BroadcastChannel("coy-discover");
+      channel.current.onmessage = sync;
+    }
+    window.addEventListener("focus", sync);
+    return () => {
+      generation.current++;
+      reads.current++;
+      channel.current?.close();
+      channel.current = null;
+      window.removeEventListener("focus", sync);
+    };
+  }, [refresh, settle]);
+  function decide(id: string, decision: Decision) {
+    if (
+      !booted.current ||
+      busy.current ||
+      op.current ||
+      match ||
+      profiles[0]?.id !== id
+    )
+      return;
+    const input = { profileId: id, decision, requestId: crypto.randomUUID() };
+    keep(input);
+    void settle(input, false);
+  }
+  function retry() {
+    if (busy.current) return;
+    if (op.current)
+      void settle(op.current, !booted.current && !profiles.length);
+    else {
+      setLoading(true);
+      void refresh();
+    }
+  }
+  return {
+    profiles,
+    loading,
+    error,
+    notice,
+    match,
+    closeMatch: () => setMatch(null),
+    exit,
+    pending,
+    decide,
+    retry,
+  };
 }

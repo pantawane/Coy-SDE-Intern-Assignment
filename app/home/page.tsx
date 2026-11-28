@@ -1,1 +1,3 @@
-export default function Home(){return <main aria-label="Home"/>;}
+export default function Home() {
+  return <main aria-label="Home" />;
+}

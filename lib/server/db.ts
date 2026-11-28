@@ -4,21 +4,24 @@ import { dirname, resolve } from "node:path";
 import { seedDemo } from "../../scripts/seed-data";
 export const viewer = "viewer";
 export const defaultPath = resolve("data", "demo.db");
-const state = globalThis as typeof globalThis & { coyConnections?: Map<string, Database.Database> };
-const handles = state.coyConnections ??= new Map();
+const state = globalThis as typeof globalThis & {
+  coyConnections?: Map<string, Database.Database>;
+};
+const handles = (state.coyConnections ??= new Map());
 export function getDb(path = process.env.COY_DB_PATH || defaultPath) {
   const file = resolve(path);
   const existing = handles.get(file);
   if (existing) return existing;
-  mkdirSync(dirname(file), {recursive:true});
+  mkdirSync(dirname(file), { recursive: true });
   const db = new Database(file);
   try {
     db.pragma("foreign_keys = ON");
-    if (db.pragma("journal_mode = WAL", {simple:true}) !== "wal") throw new Error("WAL unavailable");
+    if (db.pragma("journal_mode = WAL", { simple: true }) !== "wal")
+      throw new Error("WAL unavailable");
     db.pragma("synchronous = NORMAL");
     db.pragma("busy_timeout = 5000");
     db.transaction(() => {
-      const version = db.pragma("user_version", {simple:true});
+      const version = db.pragma("user_version", { simple: true });
       if (version === 1) return;
       if (version !== 0) throw new Error("Unsupported database schema");
       db.exec(`
@@ -38,7 +41,10 @@ export function getDb(path = process.env.COY_DB_PATH || defaultPath) {
     }).immediate();
     handles.set(file, db);
     return db;
-  } catch(error) { db.close(); throw error; }
+  } catch (error) {
+    db.close();
+    throw error;
+  }
 }
 export function closeDb(path: string) {
   const file = resolve(path);
