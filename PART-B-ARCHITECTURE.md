@@ -2,6 +2,8 @@
 
 This design covers the standalone, mobile-first Discover assignment. A single demo viewer browses one fictional profile at a time, likes or passes, and sees a match only after mutual interest. A blank Home tab sits beside Discover. The eventual submission is a public GitHub repository with a reproducible local demo.
 
+**Implementation notes.** The shipped app opens Discover at the root URL and serves blank Home at `/home`. The initial versioned migration lives in `lib/server/db.ts`, and the private seeder lives in `scripts/seed-data.ts` behind the `scripts/seed.ts` CLI. The fixtures use city locations. The service reads public profiles and matches from SQLite using the shorter column names defined in that migration. The function names below describe responsibilities, several of which share an implementation in the same module. See the [README](README.md) for runnable commands and completed checks.
+
 ## 1. Application structure
 
 Use Next.js App Router, React, TypeScript, and SQLite. Keep the UI and HTTP handlers in one application so requests are same-origin and the reviewer can run one server. Run database code in the Node.js runtime. Use React for view and gesture state, CSS transforms for card movement, and SQLite as the durable source of truth. A local SQLite file supports the assessed reload and restart flows. A hosted demo, if added, needs persistent storage attached to the app instance.
