@@ -3,3 +3,8 @@
 *.db-shm
 data/*.sqlite*
 .env.local
+node_modules/
+.next/
+*.tsbuildinfo
+test-results/
+playwright-report/
