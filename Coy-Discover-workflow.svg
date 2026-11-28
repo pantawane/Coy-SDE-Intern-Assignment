@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1146" height="1040" viewBox="0 0 1146 1040" font-family="Segoe UI,Arial,sans-serif" role="img" aria-labelledby="title desc"><title id="title">How Coy Discover works</title><desc id="desc">The planned user journey, swipe API, mutual match decision and retry behavior for Part B.</desc><rect width="1146" height="1040" fill="#f7faf9"/>
+<text x="32" y="45" font-size="16" fill="#307768" font-weight="700">COY  /  PART B</text>
+<text x="32" y="96" font-size="40" fill="#15313d" font-weight="700">How Discover works</text>
+<text x="32" y="130" font-size="20" fill="#263c48" font-weight="400">One private decision per profile. A match appears only after both people like each other.</text>
+<rect x="32" y="174" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="49" y="202" font-size="19" fill="#133845" font-weight="700">Set up the demo once</text>
+<text x="49" y="227" font-size="15" fill="#263c48" font-weight="400">SQLite stores one viewer, 30+ profiles</text>
+<text x="49" y="248" font-size="15" fill="#263c48" font-weight="400">and private incoming likes.</text>
+<rect x="413" y="174" width="320" height="92" rx="12" fill="#ddf5ed" stroke="#39826f" stroke-width="1.4"/>
+<text x="430" y="202" font-size="19" fill="#133845" font-weight="700">Open Discover</text>
+<text x="430" y="227" font-size="15" fill="#263c48" font-weight="400">Choose Discover beside the blank Home</text>
+<text x="430" y="248" font-size="15" fill="#263c48" font-weight="400">tab. Resume any pending swipe first.</text>
+<rect x="794" y="174" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="811" y="202" font-size="19" fill="#133845" font-weight="700">Open Matches at any time</text>
+<text x="811" y="227" font-size="15" fill="#263c48" font-weight="400">GET /matches returns mutual matches,</text>
+<text x="811" y="248" font-size="15" fill="#263c48" font-weight="400">newest first, or an empty list.</text>
+<rect x="413" y="310" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="430" y="338" font-size="19" fill="#133845" font-weight="700">Load the feed</text>
+<text x="430" y="363" font-size="15" fill="#263c48" font-weight="400">GET /feed returns unswiped profiles</text>
+<text x="430" y="384" font-size="15" fill="#263c48" font-weight="400">with public fields in a stable order.</text>
+<rect x="794" y="310" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="811" y="338" font-size="19" fill="#133845" font-weight="700">You’re all caught up</text>
+<text x="811" y="363" font-size="15" fill="#263c48" font-weight="400">The deck is empty. View Matches</text>
+<text x="811" y="384" font-size="15" fill="#263c48" font-weight="400">or leave Discover.</text>
+<rect x="413" y="446" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="430" y="474" font-size="19" fill="#133845" font-weight="700">View one card</text>
+<text x="430" y="499" font-size="15" fill="#263c48" font-weight="400">Browse photos, bio and interests.</text>
+<text x="430" y="520" font-size="15" fill="#263c48" font-weight="400">A short or cancelled drag snaps back.</text>
+<rect x="32" y="446" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="49" y="474" font-size="19" fill="#133845" font-weight="700">If the feed fails to load</text>
+<text x="49" y="499" font-size="15" fill="#263c48" font-weight="400">Show Retry and fetch the feed again.</text>
+<text x="49" y="520" font-size="15" fill="#263c48" font-weight="400">A failed load is different from empty.</text>
+<rect x="413" y="582" width="320" height="92" rx="12" fill="#ddf5ed" stroke="#39826f" stroke-width="1.4"/>
+<text x="430" y="610" font-size="19" fill="#133845" font-weight="700">Right to like · Left to pass</text>
+<text x="430" y="635" font-size="15" fill="#263c48" font-weight="400">Lock input and slide the card out.</text>
+<text x="430" y="656" font-size="15" fill="#263c48" font-weight="400">POST /swipe with one request ID.</text>
+<rect x="794" y="582" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="811" y="610" font-size="19" fill="#133845" font-weight="700">If the reply is lost</text>
+<text x="811" y="635" font-size="15" fill="#263c48" font-weight="400">Restore the card and offer Retry.</text>
+<text x="811" y="656" font-size="15" fill="#263c48" font-weight="400">Replay the same ID before loading.</text>
+<rect x="413" y="718" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="430" y="746" font-size="19" fill="#133845" font-weight="700">Did both people like?</text>
+<text x="430" y="771" font-size="15" fill="#263c48" font-weight="400">SQLite saves the first decision. A match</text>
+<text x="430" y="792" font-size="15" fill="#263c48" font-weight="400">requires a Like in each direction.</text>
+<rect x="32" y="718" width="320" height="92" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="49" y="746" font-size="19" fill="#133845" font-weight="700">Another tab already acted</text>
+<text x="49" y="771" font-size="15" fill="#263c48" font-weight="400">Keep the first decision and refresh</text>
+<text x="49" y="792" font-size="15" fill="#263c48" font-weight="400">the deck from the server.</text>
+<rect x="32" y="877" width="320" height="99" rx="12" fill="#ffffff" stroke="#a5b6be" stroke-width="1.4"/>
+<text x="49" y="905" font-size="19" fill="#133845" font-weight="700">Pass or one-sided like</text>
+<text x="49" y="930" font-size="15" fill="#263c48" font-weight="400">Save the swipe and advance.</text>
+<text x="49" y="951" font-size="15" fill="#263c48" font-weight="400">Incoming interest stays private.</text>
+<rect x="794" y="877" width="320" height="99" rx="12" fill="#ddf5ed" stroke="#39826f" stroke-width="1.4"/>
+<text x="811" y="905" font-size="19" fill="#133845" font-weight="700">It’s a match!</text>
+<text x="811" y="930" font-size="15" fill="#263c48" font-weight="400">Save swipe and match together.</text>
+<text x="811" y="951" font-size="15" fill="#263c48" font-weight="400">Keep discovering or view Matches.</text>
+<polyline points="352,220 413,220" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="413,220 404,215 404,225" fill="#466775"/>
+<polyline points="733,220 794,220" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="794,220 785,215 785,225" fill="#466775"/>
+<polyline points="573,266 573,310" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="573,310 578,301 568,301" fill="#466775"/>
+<polyline points="733,356 794,356" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="794,356 785,351 785,361" fill="#466775"/>
+<text x="740" y="348" font-size="13" fill="#263c48" font-weight="400">Empty</text>
+<polyline points="573,402 573,446" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="573,446 578,437 568,437" fill="#466775"/>
+<text x="582" y="430" font-size="13" fill="#263c48" font-weight="400">Profiles available</text>
+<polyline points="413,374 381,374 381,428 192,428 192,446" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="192,446 197,437 187,437" fill="#466775"/>
+<text x="261" y="421" font-size="13" fill="#263c48" font-weight="400">Read error</text>
+<polyline points="573,538 573,582" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="573,582 578,573 568,573" fill="#466775"/>
+<polyline points="733,628 794,628" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="794,628 785,623 785,633" fill="#466775"/>
+<polyline points="573,674 573,718" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="573,718 578,709 568,709" fill="#466775"/>
+<polyline points="413,650 379,650 379,764 352,764" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="352,764 361,769 361,759" fill="#466775"/>
+<text x="284" y="699" font-size="13" fill="#263c48" font-weight="400">Conflict</text>
+<polyline points="573,810 573,843 192,843 192,877" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="192,877 197,868 187,868" fill="#466775"/>
+<polyline points="573,843 954,843 954,877" stroke="#466775" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<polygon points="954,877 959,868 949,868" fill="#466775"/>
+<text x="257" y="835" font-size="15" fill="#263c48" font-weight="400">No</text>
+<text x="854" y="835" font-size="15" fill="#263c48" font-weight="400">Yes</text>
+<text x="32" y="1016" font-size="16" fill="#355769" font-weight="400">After each confirmed swipe, the profile leaves the feed across reloads. The last card leads to the empty state.</text>
+</svg>

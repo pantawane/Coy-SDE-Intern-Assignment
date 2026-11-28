@@ -1,0 +1,94 @@
+title Coy Discover · Part B workflow
+direction down
+styleMode plain
+typeface clean
+
+Setup [label: "Initialize SQLite once"]
+Seed [label: "Create demo viewer, 30+ candidates and private incoming likes"]
+Open [label: "Open the standalone app"]
+Home [label: "Home • blank tab"]
+Discover [label: "Open Discover"]
+Feed [label: "GET /feed • public fields of unswiped candidates"]
+HasCard [shape: diamond, label: "Any profiles left?"]
+Empty [label: "You're all caught up"]
+Card [label: "Show current profile and preload the next photo"]
+Details [label: "Browse photos, bio and interests"]
+Input [label: "Right or Like • Left or Pass"]
+Pending [label: "Retain request ID, lock input and start the card exit immediately"]
+Post [label: "POST /swipe"]
+Validate [shape: diamond, label: "Valid request and target?"]
+Invalid [label: "Explain error, clear invalid operation and refresh"]
+Known [shape: diamond, label: "Exact replay of a saved request?"]
+Replay [label: "Return original committed outcome"]
+ConflictCheck [shape: diamond, label: "Conflicting ID or existing decision?"]
+Conflict [label: "Keep first decision • refresh deck"]
+Write [label: "Begin recording the decision inside the write transaction"]
+Mutual [shape: diamond, label: "A Like in both directions?"]
+Single [label: "Commit swipe; return createdMatch = false"]
+Pair [label: "Commit swipe and unique match together"]
+Result [shape: diamond, label: "Confirmed match in response?"]
+Advance [label: "Confirm removal and settle the existing exit"]
+Celebrate [label: "Show match dialog independently of the deck"]
+Resume [shape: diamond, label: "Resolving a swipe during boot?"]
+Queue [label: "Use the remaining queue, including the empty state"]
+Matches [label: "Open Matches inside Discover"]
+GetMatches [label: "GET /matches • mutual matches only, newest first"]
+List [label: "Show mutual matches or empty list"]
+Unknown [label: "Result uncertain • restore card if mounted and show Retry"]
+Restore [label: "Retry or restore pending swipe after reload"]
+Loaded [shape: diamond, label: "Pending request in this tab?"]
+ReadError [label: "Show feed error and Retry"]
+ListError [label: "Show matches error and Retry"]
+
+Setup > Seed
+Seed > Open
+Open > Home
+Home > Discover: Tap Discover
+Open > Discover: Direct Discover link
+Discover > Loaded
+Loaded > Restore: Yes
+Loaded > Feed: No
+Feed > HasCard: Success
+Feed > ReadError: Read failed
+ReadError > Feed: Retry
+HasCard > Empty: No
+HasCard > Card: Yes
+Card > Details: Open details or change photo
+Details > Card: Same profile
+Card > Card: Short or cancelled drag
+Card > Input: Complete swipe or press a button
+Input > Pending
+Pending > Post
+Post > Validate
+Validate > Invalid: No
+Invalid > Feed
+Validate > Known: Yes • check within write transaction
+Known > Replay: Yes
+Known > ConflictCheck: No
+ConflictCheck > Conflict: Yes
+Conflict > Feed
+ConflictCheck > Write: No
+Write > Mutual
+Mutual > Single: Pass or one-sided like
+Mutual > Pair: Reciprocal like
+Single > Result
+Pair > Result
+Replay > Result
+Result > Advance: No
+Result > Celebrate: Yes
+Advance > Resume
+Celebrate > Resume: Prepare underlying deck
+Resume > Feed: Yes • clear resolved pending entry then fetch
+Resume > Queue: No • update confirmed queue
+Queue > HasCard
+Celebrate > Matches: View matches
+Empty > Matches: View matches
+Discover > Matches: Matches navigation
+Matches > GetMatches
+GetMatches > List: Success
+GetMatches > ListError: Read failed
+ListError > GetMatches: Retry
+List > Discover: Back to deck
+Post > Unknown: Timeout, dropped reply or retryable server error
+Unknown > Restore
+Restore > Post: Same decision and request ID
