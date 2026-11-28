@@ -9,6 +9,15 @@ import {
 } from "@/lib/contracts";
 import { feed, swipe, RequestError } from "./client";
 const key = "coy.pending.v1";
+function newSwipeId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  // Phones opening the laptop's HTTP address can still use getRandomValues.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
 function stored(): Swipe | null {
   try {
     const value = JSON.parse(sessionStorage.getItem(key) ?? "null");
@@ -148,7 +157,7 @@ export function useDeck() {
       profiles[0]?.id !== id
     )
       return;
-    const input = { profileId: id, decision, requestId: crypto.randomUUID() };
+    const input = { profileId: id, decision, requestId: newSwipeId() };
     keep(input);
     void settle(input, false);
   }

@@ -15,6 +15,10 @@ npm run dev
 
 Open [Discover on localhost](http://localhost:3000/discover). Startup creates a SQLite database at `data/demo.db`, seeds the profiles, and privately selects eight accounts that have already liked the viewer. Running the app again preserves the original seed and every saved decision. Fonts and profile illustrations ship with the repo. The demo assumes one viewer and requires no credentials or API keys.
 
+### Open the demo on your phone
+
+Connect the laptop and phone to the same Wi-Fi network. On Windows, run `ipconfig` and find **IPv4 Address** under the Wi-Fi adapter. In the project directory, run `npm run build`, then `npm start -- --hostname YOUR_WIFI_IP`, replacing `YOUR_WIFI_IP` with that address. Open `http://YOUR_WIFI_IP:3000/discover` in the phone’s browser. Keep the laptop awake and the server running while you use the demo.
+
 ## Try the feature
 
 1. Open a profile and browse its photos. On mobile, use the expand button next to the name for the bio and interests.

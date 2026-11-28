@@ -147,6 +147,9 @@ test("touch gestures scroll or swipe once, including recovery before the first w
     hasTouch: true,
   });
   try {
+    await context.addInitScript(() => {
+      Object.defineProperty(crypto, "randomUUID", { value: undefined });
+    });
     const page = await context.newPage();
     await page.goto("/discover");
     await expect(page.getByRole("heading", { name: /Anika,/ })).toBeVisible();
