@@ -1,7 +1,7 @@
 import type Database from "better-sqlite3";
 import { randomUUID } from "node:crypto";
 import type { Decision, Match, Outcome, Profile, Swipe } from "../contracts";
-import { viewer } from "./db";
+import { viewer as defaultViewer } from "./db";
 type Row = {
   id: string;
   name: string;
@@ -39,16 +39,16 @@ function publicMatch(row: MatchRow): Match {
     profile: publicProfile(row),
   };
 }
-export function listFeed(db: Database.Database) {
+export function listFeed(db: Database.Database, viewer = defaultViewer) {
   const rows = db
     .prepare(
-      `SELECT p.* FROM profiles p WHERE id <> ? AND NOT EXISTS
+      `SELECT p.* FROM profiles p WHERE p.sort_order >= 0 AND id <> ? AND NOT EXISTS
     (SELECT 1 FROM swipes s WHERE s.actor=? AND s.target=p.id) ORDER BY sort_order,id`,
     )
     .all(viewer, viewer) as Row[];
   return rows.map(publicProfile);
 }
-export function listMatches(db: Database.Database) {
+export function listMatches(db: Database.Database, viewer = defaultViewer) {
   const rows = db
     .prepare(
       `SELECT p.*, m.id AS match_id,m.created_at AS matched_at FROM matches m
@@ -59,7 +59,7 @@ export function listMatches(db: Database.Database) {
     .all(viewer, viewer) as MatchRow[];
   return rows.map(publicMatch);
 }
-export function recordSwipe(db: Database.Database, input: Swipe): Outcome {
+export function recordSwipe(db: Database.Database, input: Swipe, viewer = defaultViewer): Outcome {
   const { profileId, decision } = input;
   const key = input.requestId.toLowerCase();
   if (profileId === viewer)
@@ -94,7 +94,7 @@ export function recordSwipe(db: Database.Database, input: Swipe): Outcome {
           : { createdMatch: false };
       }
       const row = db
-        .prepare("SELECT * FROM profiles WHERE id=?")
+        .prepare("SELECT * FROM profiles WHERE id=? AND sort_order >= 0")
         .get(profileId) as Row | undefined;
       if (!row)
         throw new ApiError(

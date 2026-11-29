@@ -1,11 +1,11 @@
-import { getDb } from "@/lib/server/db";
+import { demoRequest } from "@/lib/server/session";
 import { listFeed } from "@/lib/server/discover";
 import { failure, json } from "@/lib/server/http";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export function GET() {
+export function GET(request: Request) {
   try {
-    return json({ profiles: listFeed(getDb()) });
+    return demoRequest(request, (db, viewer) => ({ profiles: listFeed(db, viewer) }));
   } catch (error) {
     return failure(error);
   }

@@ -1,5 +1,5 @@
 import { validSwipe } from "@/lib/contracts";
-import { getDb } from "@/lib/server/db";
+import { demoRequest } from "@/lib/server/session";
 import { recordSwipe } from "@/lib/server/discover";
 import { failure, json } from "@/lib/server/http";
 export const runtime = "nodejs";
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
       400,
     );
   try {
-    return json(recordSwipe(getDb(), input));
+    return demoRequest(request, (db, viewer) => (recordSwipe(db, input, viewer)));
   } catch (error) {
     return failure(error);
   }
