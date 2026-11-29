@@ -1,97 +1,68 @@
 # Coy Discover
 
-A mobile-first discovery app for the Coy SDE intern assignment. Browse 30 fictional profiles, pass or like each person once, and see a match only when both people have liked each other. Home is a blank tab. The app opens directly in Discover.
+**Live demo** · [https://coy-sde-intern-assignment-n9ym.onrender.com/discover](https://coy-sde-intern-assignment-n9ym.onrender.com/discover)
 
-[Part A product recommendations](PART_A.md) · [Part B architecture](PART-B-ARCHITECTURE.md) · [Workflow diagram](Coy-Discover-workflow.svg)
+> **First visit after inactivity:** This demo runs on Render’s free tier. If you see the Render loading screen, please keep the tab open for about **50 seconds to 1 minute** while the website starts.
 
-## Quick start · Open Discover on a phone
+Coy Discover is a standalone, mobile-first swipe and match app for Part B of the Coy SDE Intern Assignment. It opens in **Discover** with one profile card at a time. The **Home** tab is intentionally blank. You can try the entire flow on a phone or laptop without creating an account.
 
-Open [the live Discover demo](https://coy-sde-intern-assignment-n9ym.onrender.com/discover) on your phone or laptop. Each browser starts with its own deck and empty Matches list. No login is required. To run locally, follow the steps below.
+## Try the matching flow
 
-**1. Start the app on your laptop.** Install Git and Node.js 24 LTS with npm. Clone the repository using a GitHub account with access if prompted. If you already have the project, open its folder and start at `npm ci`.
+1. **Explore a card.** Browse the photos. On mobile, open the profile details to see the bio and interests. Each of the 30 fictional profiles also has a name, age and city.
+2. **Make a decision.** Swipe the card right to like or left to pass. You can also use the **Like** and **Pass** buttons. Each saved decision removes that profile from your deck, including after a refresh.
+3. **Find a mutual like.** Eight of the 30 profiles have already liked the demo viewer. If you like one of those eight, **It’s a match!** appears and you can open **Matches** or keep discovering. Other likes stay private. Liking all 30 on a fresh deck gives you exactly eight matches.
+4. **Review or replay.** After the final card, the empty state links to your matches. To try again at any point, choose **Restart my demo** in Discover or Matches and confirm. You get all 30 cards back and an empty Matches list. The same eight profiles still like you.
+
+### Where progress is saved
+
+A browser cookie identifies your demo viewer. SQLite stores that viewer’s swipes and matches. Tabs in the same browser profile share progress. Another browser or device starts its own deck, and restarting your demo affects only your viewer. Each viewer inherits the same eight incoming likes selected when the database was created.
+
+- **Local server:** The default database is `data/demo.db`. Returning in the same browser preserves your progress across page reloads and server restarts.
+- **Hosted demo:** Reloading preserves progress while the instance is running. Render Free discards local files when the service spins down, restarts or redeploys. After that, the app creates a fresh demo database. [Render free service limits](https://render.com/docs/free#local-files-lost-on-redeploy)
+
+## Run locally
+
+Install Git and Node.js 24 with npm. From a terminal, run:
 
 ```sh
 git clone https://github.com/pantawane/Coy-SDE-Intern-Assignment.git
 cd Coy-SDE-Intern-Assignment
 npm ci
-npm run build
-npm start -- --hostname 0.0.0.0 --port 3000
+npm run dev
 ```
 
-Leave that terminal running and keep the laptop awake. Open [Discover on the laptop](http://localhost:3000/discover) to confirm startup. For subsequent sessions, rerun the last command. The app itself requires no account or API key.
+Open [Discover on localhost](http://localhost:3000/discover). Startup creates and seeds SQLite automatically. You don’t need an environment file, API key or external database. Leave the terminal running while you use the app. Press **Ctrl+C** to stop it.
 
-**2. Find your laptop’s Wi-Fi IPv4 address.** On Windows, run `ipconfig` in a second terminal and look under **Wireless LAN adapter Wi-Fi → IPv4 Address**. On macOS, open **System Settings → Wi-Fi → Details → TCP/IP**. On Linux, run `ip -4 addr` and use the address on the active Wi-Fi interface.
+**To open your local build on a phone**, connect both devices to the same Wi-Fi. Stop the running server and run `npm run dev -- --hostname 0.0.0.0 --port 3000`. Find the laptop’s Wi-Fi IPv4 address (`ipconfig` on Windows), then open `http://<laptop-ip>:3000/discover` on the phone. For example, a laptop at `192.168.1.42` serves the app at `http://192.168.1.42:3000/discover`. If it times out, check that the network allows devices to reach each other and that the laptop firewall allows Node.js on that private network.
 
-**3. Open Discover on the phone.** Connect the phone to the **same Wi-Fi** as the laptop. In Safari or Chrome, enter `http://<laptop-Wi-Fi-IP>:3000/discover`. For example, if your laptop shows `192.168.1.42`, enter `http://192.168.1.42:3000/discover`. Substitute your own address. On a phone, `localhost` points back to the phone itself.
+## Commands
 
-If the laptop page works but the phone times out, check that both devices are on the same network, that the network permits devices to communicate, and that the laptop firewall allows the Node.js server on that trusted private network.
+Run these from the repository root after `npm ci`.
 
-## How matching works · 8 of 30 already like you
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local development server with live updates. |
+| `npm run build` | Compile the production app. |
+| `npm start` | Serve the production build locally. Run the build first. |
+| `npm test` | Run the backend tests for matching, validation, retry handling and SQLite persistence. |
+| `npm run typecheck` | Check TypeScript types. |
+| `npm run check:privacy` | Check the built browser assets for private seed and server-write markers. Run the build first. |
+| `npm run test:demo` | Run the Playwright walkthroughs against the production build using temporary databases. |
+| `npm run db:reset` | Recreate the **entire local demo database** and select eight incoming likes again. This clears every local visitor’s progress. Stop the server first, then restart it and open a fresh tab. |
 
-Each browser gets its own anonymous viewer, identified by a persistent cookie. On first startup, the server creates **30 fictional profiles**, randomly chooses **8 distinct profiles**, and saves a Like from each of those eight toward you. Your Matches list starts empty because you have not liked anyone yet. The identities of the eight stay private.
+For the browser suite, run `npm run build`, then `npx playwright install chromium` and `npm run test:demo`. The suite covers mobile gestures, a lost swipe response, competing decisions, a final-card match and independent visitor restarts. It saves desktop and mobile screenshots under `test-results/`.
 
-- **Swipe right on one of the eight:** both Likes now exist. You see **It’s a match!** and that person appears in Matches.
-- **Swipe right on any of the other 22:** your Like is saved. The deck advances and your match count stays the same.
-- **Swipe left on anyone:** the profile leaves the deck and you receive no match.
+## How the backend works
 
-On a fresh demo, liking all 30 yields **exactly 8 matches**. Passing some of the eight gives you fewer. Your phone and laptop have independent progress. Tabs in the same browser profile share progress.
+The app uses Next.js App Router, React and TypeScript. Node.js route handlers read and write SQLite through `better-sqlite3`. Each request uses the viewer identified by the server-issued cookie. When testing the API directly, keep the cookies from the first response and send them with subsequent requests.
 
-## Restart or reset the demo
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /feed` | Returns unswiped profiles with public card details. Incoming likes stay on the server. |
+| `POST /swipe` | Accepts a profile ID, a decision (`like` or `pass`) and a UUID request ID. Returns `createdMatch` and includes the match details only when interest is mutual. |
+| `GET /matches` | Returns the current viewer’s mutual matches, newest first. |
+| `POST /demo/restart` | Clears the current viewer’s matches and outgoing decisions in a single transaction. |
 
-**To restart just your demo**, select **Restart my demo** in Discover or Matches and confirm. This restores all 30 cards, clears your matches, and keeps the same eight incoming likes. Other visitors keep their progress.
+The server saves each swipe and any resulting match together. If the response is lost, the client retries with the original request ID. That returns the saved outcome and prevents duplicate matches.
 
-**To continue where you left off**, reopen the same link in the same browser. SQLite stores the incoming Likes, your decisions and your matches in `data/demo.db` on the laptop. Closing the phone browser or restarting the server tomorrow preserves those results.
-
-**For a full local database reset affecting all demo visitors**, stop the server with **Ctrl+C** and close the old app tabs on both devices. From the project folder on the laptop, run:
-
-```sh
-npm run db:reset
-npm start -- --hostname 0.0.0.0 --port 3000
-```
-
-Reset erases this local demo’s previous swipes and matches. Open the phone URL in a fresh tab. You should see **30 available profiles, 0 matches, and 8 newly selected private incoming Likes**. Some profiles may be selected again by chance. The existing production build can be reused.
-
-## Try the feature
-
-1. Open a profile and browse its photos. On mobile, use the expand button next to the name for the bio and interests.
-2. Drag the photo right to like or left to pass. A short drag returns the card to its starting position. The labeled buttons work on both desktop and mobile. On desktop, the arrow keys also work while the deck has focus.
-3. Like a few profiles. A reciprocal like opens **It’s a match!**. Choose **View matches** to see mutual connections, or **Keep discovering** to continue. Incoming likes remain private until then.
-4. Reload the page. Saved decisions stay out of the feed. After the final decision, the empty state links back to Matches.
-
-For a repeatable demonstration with known match outcomes in an isolated database, use the browser walkthrough below.
-
-## Backend
-
-The Next.js route handlers run in Node.js and return uncached JSON. SQLite stores the viewer, profiles, directed swipes, and mutual matches. A unique viewer/target constraint enforces one decision per profile. An immediate transaction saves the swipe and any match together. Exact retries use the original request ID and return the committed outcome.
-
-| Route | Example | Result |
-| --- | --- | --- |
-| `GET /feed` | Open `/feed` | `{"profiles":[…]}` with public profile fields and no incoming-like data |
-| `POST /swipe` | `{"profileId":"p1","decision":"like","requestId":"2761ed70-8274-4ca7-aa94-81f574343735"}` | `{"createdMatch":false}` or `{"createdMatch":true,"match":{…}}` |
-| `GET /matches` | Open `/matches` | `{"matches":[…]}` ordered newest first |
-
-Generate a fresh UUID for each new decision. Reuse it when retrying that exact decision. A conflicting decision returns HTTP 409. A temporary database lock returns HTTP 503. Following a lost response, the browser retains the pending payload in the current tab and resolves it before fetching the deck again.
-
-## Verify the submission
-
-```sh
-npm test
-npm run build
-npm run typecheck
-npm run check:privacy
-npx playwright install chromium
-npm run test:demo
-```
-
-The browser suite uses installed Chrome at its standard Windows path when available. Set `COY_CHROME_PATH` to select another Chromium executable. Run `npm start` after the build to serve the production app locally.
-
-The two service tests cover validation, feed privacy, replay, transaction rollback, and persistence after reopening SQLite. Four browser tests run against the production app and a fresh temporary database per test. They exercise the desktop deck, 360 × 640 layout, emulated touch gestures, conflicting decisions, lost requests and responses, a final-card match, and independent reviewer restarts. The walkthrough saves desktop and mobile screenshots under `test-results/`. Mobile verification used Chromium touch emulation. Physical-device testing remains unverified.
-
-## Project layout
-
-- `app/` contains navigation routes, pages, styles and HTTP handlers.
-- `features/` contains the gesture surface, swipe controller, network client and match dialog.
-- `lib/server/` owns SQLite initialization, queries and atomic writes.
-- `scripts/` contains seeding, local reset, the browser bundle privacy check and the optional illustration generator.
-- `public/profiles/` contains original illustrated placeholders. `tests/` contains service and browser coverage.
-
+The [route handlers](app/), [database and matching logic](lib/server/), [swipe controls](features/) and [automated tests](tests/) are the main code entry points. For the broader design, see the [Part B architecture](PART-B-ARCHITECTURE.md) and [workflow diagram](Coy-Discover-workflow.svg).
