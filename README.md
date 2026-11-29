@@ -4,20 +4,50 @@ A mobile-first discovery app for the Coy SDE intern assignment. Browse 30 fictio
 
 [Part A product recommendations](PART_A.md) · [Part B architecture](PART-B-ARCHITECTURE.md) · [Workflow diagram](Coy-Discover-workflow.svg)
 
-## Run locally
+## Recruiter quick start · Open Discover on a phone
 
-Use Node.js 24 LTS and npm. From the project directory, run:
+Coy is a mobile-first web app. For this local demo, **your laptop runs the server and your phone opens the app in its browser**. A recruiter on another network can run these steps on their own laptop. Opening the GitHub link on a phone displays the source code. A phone-only review from anywhere would require a hosted app URL.
+
+**1. Start the app on your laptop.** Install Git and Node.js 24 LTS with npm. Clone the repository using a GitHub account with access if prompted. If you already have the project, open its folder and start at `npm ci`.
 
 ```sh
+git clone https://github.com/pantawane/Coy-SDE-Intern-Assignment.git
+cd Coy-SDE-Intern-Assignment
 npm ci
-npm run dev
+npm run build
+npm start -- --hostname 0.0.0.0 --port 3000
 ```
 
-Open [Discover on localhost](http://localhost:3000/discover). Startup creates a SQLite database at `data/demo.db`, seeds the profiles, and privately selects eight accounts that have already liked the viewer. Running the app again preserves the original seed and every saved decision. Fonts and profile illustrations ship with the repo. The demo assumes one viewer and requires no credentials or API keys.
+Leave that terminal running and keep the laptop awake. Open [Discover on the laptop](http://localhost:3000/discover) to confirm startup. For subsequent sessions, rerun the last command. The app itself requires no account or API key.
 
-### Open the demo on your phone
+**2. Find your laptop’s Wi-Fi IPv4 address.** On Windows, run `ipconfig` in a second terminal and look under **Wireless LAN adapter Wi-Fi → IPv4 Address**. On macOS, open **System Settings → Wi-Fi → Details → TCP/IP**. On Linux, run `ip -4 addr` and use the address on the active Wi-Fi interface.
 
-Connect the laptop and phone to the same Wi-Fi network. On Windows, run `ipconfig` and find **IPv4 Address** under the Wi-Fi adapter. In the project directory, run `npm run build`, then `npm start -- --hostname YOUR_WIFI_IP`, replacing `YOUR_WIFI_IP` with that address. Open `http://YOUR_WIFI_IP:3000/discover` in the phone’s browser. Keep the laptop awake and the server running while you use the demo.
+**3. Open Discover on the phone.** Connect the phone to the **same Wi-Fi** as the laptop. In Safari or Chrome, enter `http://<laptop-Wi-Fi-IP>:3000/discover`. For example, if your laptop shows `192.168.1.42`, enter `http://192.168.1.42:3000/discover`. Substitute your own address. On a phone, `localhost` points back to the phone itself.
+
+If the laptop page works but the phone times out, check that both devices are on the same network, that the network permits devices to communicate, and that the laptop firewall allows the Node.js server on that trusted private network.
+
+## How matching works · 8 of 30 already like you
+
+There is one demo viewer. On first startup, the server creates **30 fictional profiles**, randomly chooses **8 distinct profiles**, and saves a Like from each of those eight toward you. Your Matches list starts empty because you have not liked anyone yet. The identities of the eight stay private.
+
+- **Swipe right on one of the eight:** both Likes now exist. You see **It’s a match!** and that person appears in Matches.
+- **Swipe right on any of the other 22:** your Like is saved. The deck advances and your match count stays the same.
+- **Swipe left on anyone:** the profile leaves the deck and you receive no match.
+
+On a fresh demo, liking all 30 yields **exactly 8 matches**. Passing some of the eight gives you fewer. A phone and laptop connected to the same server act as the same demo viewer and share progress.
+
+## Restart or reset the demo
+
+**To continue where you left off**, restart the server normally. SQLite stores the incoming Likes, your decisions and your matches in `data/demo.db` on the laptop. Closing the phone browser or restarting the server tomorrow preserves those results.
+
+**To try again from zero**, stop the server with **Ctrl+C** and close the old app tabs on both devices. From the project folder on the laptop, run:
+
+```sh
+npm run db:reset
+npm start -- --hostname 0.0.0.0 --port 3000
+```
+
+Reset erases this local demo’s previous swipes and matches. Open the phone URL in a fresh tab. You should see **30 available profiles, 0 matches, and 8 newly selected private incoming Likes**. Some profiles may be selected again by chance. The existing production build can be reused.
 
 ## Try the feature
 
@@ -26,7 +56,7 @@ Connect the laptop and phone to the same Wi-Fi network. On Windows, run `ipconfi
 3. Like a few profiles. A reciprocal like opens **It’s a match!**. Choose **View matches** to see mutual connections, or **Keep discovering** to continue. Incoming likes remain private until then.
 4. Reload the page. Saved decisions stay out of the feed. After the final decision, the empty state links back to Matches.
 
-To repeat the manual demo, stop the server, close the old demo tab, run `npm run db:reset`, then restart the app. Reset recreates the local demo database and its SQLite sidecars. For a deterministic match demonstration, use the isolated browser walkthrough below.
+For a repeatable demonstration with known match outcomes in an isolated database, use the browser walkthrough below.
 
 ## Backend
 
