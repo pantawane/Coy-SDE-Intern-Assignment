@@ -4,7 +4,7 @@ A mobile-first discovery app for the Coy SDE intern assignment. Browse 30 fictio
 
 [Part A product recommendations](PART_A.md) · [Part B architecture](PART-B-ARCHITECTURE.md) · [Workflow diagram](Coy-Discover-workflow.svg)
 
-## Recruiter quick start · Open Discover on a phone
+## Quick start · Open Discover on a phone
 
 Open [the live Discover demo](https://coy-sde-intern-assignment-n9ym.onrender.com/discover) on your phone or laptop. Each browser starts with its own deck and empty Matches list. No login is required. To run locally, follow the steps below.
 
