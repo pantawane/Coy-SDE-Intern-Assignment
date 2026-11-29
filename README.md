@@ -4,7 +4,7 @@ A mobile-first discovery app for the Coy SDE intern assignment. Browse 30 fictio
 
 [Part A product recommendations](PART_A.md) · [Part B architecture](PART-B-ARCHITECTURE.md) · [Workflow diagram](Coy-Discover-workflow.svg)
 
-## Recruiter quick start · Open Discover on a phone
+## Quick start · Open Discover on a phone
 
 Coy is a mobile-first web app. For this local demo, **your laptop runs the server and your phone opens the app in its browser**. A recruiter on another network can run these steps on their own laptop. Opening the GitHub link on a phone displays the source code. A phone-only review from anywhere would require a hosted app URL.
 
