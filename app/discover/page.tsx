@@ -1,4 +1,5 @@
 "use client";
+import { RestartDemo } from "@/features/restart-demo";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Heart, MoveLeft, MoveRight, LockKeyhole, Check } from "lucide-react";
@@ -81,6 +82,7 @@ export default function Discover() {
           Like
         </span>
       </footer>
+      <RestartDemo disabled={d.loading || !!d.exit || !!d.match} />
       {d.match && (
         <MatchDialog
           match={d.match}

@@ -6,7 +6,7 @@ A mobile-first discovery app for the Coy SDE intern assignment. Browse 30 fictio
 
 ## Recruiter quick start · Open Discover on a phone
 
-Coy is a mobile-first web app. For this local demo, **your laptop runs the server and your phone opens the app in its browser**. A recruiter on another network can run these steps on their own laptop. Opening the GitHub link on a phone displays the source code. A phone-only review from anywhere would require a hosted app URL.
+Open [the live Discover demo](https://coy-sde-intern-assignment-n9ym.onrender.com/discover) on your phone or laptop. Each browser starts with its own deck and empty Matches list. No login is required. To run locally, follow the steps below.
 
 **1. Start the app on your laptop.** Install Git and Node.js 24 LTS with npm. Clone the repository using a GitHub account with access if prompted. If you already have the project, open its folder and start at `npm ci`.
 
@@ -28,19 +28,21 @@ If the laptop page works but the phone times out, check that both devices are on
 
 ## How matching works · 8 of 30 already like you
 
-There is one demo viewer. On first startup, the server creates **30 fictional profiles**, randomly chooses **8 distinct profiles**, and saves a Like from each of those eight toward you. Your Matches list starts empty because you have not liked anyone yet. The identities of the eight stay private.
+Each browser gets its own anonymous viewer, identified by a persistent cookie. On first startup, the server creates **30 fictional profiles**, randomly chooses **8 distinct profiles**, and saves a Like from each of those eight toward you. Your Matches list starts empty because you have not liked anyone yet. The identities of the eight stay private.
 
 - **Swipe right on one of the eight:** both Likes now exist. You see **It’s a match!** and that person appears in Matches.
 - **Swipe right on any of the other 22:** your Like is saved. The deck advances and your match count stays the same.
 - **Swipe left on anyone:** the profile leaves the deck and you receive no match.
 
-On a fresh demo, liking all 30 yields **exactly 8 matches**. Passing some of the eight gives you fewer. A phone and laptop connected to the same server act as the same demo viewer and share progress.
+On a fresh demo, liking all 30 yields **exactly 8 matches**. Passing some of the eight gives you fewer. Your phone and laptop have independent progress. Tabs in the same browser profile share progress.
 
 ## Restart or reset the demo
 
-**To continue where you left off**, restart the server normally. SQLite stores the incoming Likes, your decisions and your matches in `data/demo.db` on the laptop. Closing the phone browser or restarting the server tomorrow preserves those results.
+**To restart just your demo**, select **Restart my demo** in Discover or Matches and confirm. This restores all 30 cards, clears your matches, and keeps the same eight incoming likes. Other visitors keep their progress.
 
-**To try again from zero**, stop the server with **Ctrl+C** and close the old app tabs on both devices. From the project folder on the laptop, run:
+**To continue where you left off**, reopen the same link in the same browser. SQLite stores the incoming Likes, your decisions and your matches in `data/demo.db` on the laptop. Closing the phone browser or restarting the server tomorrow preserves those results.
+
+**For a full local database reset affecting all demo visitors**, stop the server with **Ctrl+C** and close the old app tabs on both devices. From the project folder on the laptop, run:
 
 ```sh
 npm run db:reset
@@ -83,7 +85,7 @@ npm run test:demo
 
 The browser suite uses installed Chrome at its standard Windows path when available. Set `COY_CHROME_PATH` to select another Chromium executable. Run `npm start` after the build to serve the production app locally.
 
-The two service tests cover validation, feed privacy, replay, transaction rollback, and persistence after reopening SQLite. Three browser tests run against the production app and a fresh temporary database per test. They exercise the desktop deck, 360 × 640 layout, emulated touch gestures, conflicting decisions, lost requests and responses, and a final-card match. The walkthrough saves desktop and mobile screenshots under `test-results/`. Mobile verification used Chromium touch emulation. Physical-device testing remains unverified.
+The two service tests cover validation, feed privacy, replay, transaction rollback, and persistence after reopening SQLite. Four browser tests run against the production app and a fresh temporary database per test. They exercise the desktop deck, 360 × 640 layout, emulated touch gestures, conflicting decisions, lost requests and responses, a final-card match, and independent reviewer restarts. The walkthrough saves desktop and mobile screenshots under `test-results/`. Mobile verification used Chromium touch emulation. Physical-device testing remains unverified.
 
 ## Project layout
 
@@ -92,3 +94,4 @@ The two service tests cover validation, feed privacy, replay, transaction rollba
 - `lib/server/` owns SQLite initialization, queries and atomic writes.
 - `scripts/` contains seeding, local reset, the browser bundle privacy check and the optional illustration generator.
 - `public/profiles/` contains original illustrated placeholders. `tests/` contains service and browser coverage.
+

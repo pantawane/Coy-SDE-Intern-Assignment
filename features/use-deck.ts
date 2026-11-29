@@ -8,7 +8,9 @@ import {
   type Decision,
 } from "@/lib/contracts";
 import { feed, swipe, RequestError } from "./client";
-const key = "coy.pending.v1";
+function pendingKey() {
+  return "coy.pending.v2." + (localStorage.getItem("coy.restart") ?? "initial");
+}
 function newSwipeId(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   // Phones opening the laptop's HTTP address can still use getRandomValues.
@@ -20,16 +22,16 @@ function newSwipeId(): string {
 }
 function stored(): Swipe | null {
   try {
-    const value = JSON.parse(sessionStorage.getItem(key) ?? "null");
+    const value = JSON.parse(sessionStorage.getItem(pendingKey()) ?? "null");
     if (validSwipe(value)) return value;
-    sessionStorage.removeItem(key);
+    sessionStorage.removeItem(pendingKey());
   } catch {}
   return null;
 }
 function keep(input: Swipe | null) {
   try {
-    if (input) sessionStorage.setItem(key, JSON.stringify(input));
-    else sessionStorage.removeItem(key);
+    if (input) sessionStorage.setItem(pendingKey(), JSON.stringify(input));
+    else sessionStorage.removeItem(pendingKey());
   } catch {}
 }
 export function useDeck() {

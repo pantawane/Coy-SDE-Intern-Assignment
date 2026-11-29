@@ -1,6 +1,6 @@
 # Coy Part B Discover architecture
 
-This design covers the standalone, mobile-first Discover assignment. A single demo viewer browses one fictional profile at a time, likes or passes, and sees a match only after mutual interest. A blank Home tab sits beside Discover. The eventual submission is a public GitHub repository with a reproducible local demo.
+This design covers the standalone, mobile-first Discover assignment. Each anonymous browser gets a separate demo viewer and browses one fictional profile at a time, likes or passes, and sees a match only after mutual interest. A blank Home tab sits beside Discover. The eventual submission is a public GitHub repository with a reproducible local demo.
 
 **Implementation notes.** The shipped app opens Discover at the root URL and serves blank Home at `/home`. The initial versioned migration lives in `lib/server/db.ts`, and the private seeder lives in `scripts/seed-data.ts` behind the `scripts/seed.ts` CLI. The fixtures use city locations. The service reads public profiles and matches from SQLite using the shorter column names defined in that migration. The function names below describe responsibilities, several of which share an implementation in the same module. See the [README](README.md) for runnable commands and completed checks.
 
@@ -44,7 +44,7 @@ Enable SQLite foreign-key enforcement on every connection. The swipes primary ke
 
 ## 3. HTTP contracts
 
-The server supplies the viewer ID from demo configuration on every request. The client sends the target profile ID and decision. Successful and error responses use JSON and `Cache-Control: no-store`. Keep GET requests fresh on both the client and server.
+The server resolves an HttpOnly browser cookie to a demo viewer on every request. Each new viewer inherits only the eight incoming demo likes. Restart deletes only that viewer’s matches and outgoing decisions in one transaction. The client sends the target profile ID and decision. Successful and error responses use JSON and `Cache-Control: no-store`. Keep GET requests fresh on both the client and server.
 
 ```ts
 type Decision = "like" | "pass"
@@ -91,7 +91,7 @@ type ErrorResponse = { error: { code: string; message: string } }
 
 ### Request handlers
 
-- `getDemoViewerId() → ProfileId` returns the configured demo ID. Setup ensures this profile exists.
+- `getDemoViewerId() → ProfileId` resolves the anonymous browser’s demo ID. Setup ensures this profile exists.
 - `parseSwipeRequest(request) → Promise<SwipeRequest>` catches `request.json()` failures and maps empty or malformed bodies to `400 INVALID_SWIPE`. Require a non-null, non-array JSON object whose own keys are exactly `profileId`, `decision` and `requestId`. Accept `like` or `pass` only. Require a string profile ID of 1–128 characters with no leading or trailing whitespace. Accept canonical hyphenated RFC 4122 UUIDs with a version nibble 1–5 and variant nibble 8, 9, A or B, case-insensitively. Normalize the UUID to lowercase before lookup or insert. The client and seed generate v4 UUIDs. Reject a self-swipe before writing.
 - `handleFeed() → Response` obtains the viewer, calls `listFeed`, and sends the public response.
 - `handleSwipe(request) → Response` validates input and delegates to `recordSwipe`. A typed domain error maps to the associated HTTP status.

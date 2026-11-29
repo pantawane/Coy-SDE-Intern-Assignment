@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { RestartDemo } from "@/features/restart-demo";
 import Link from "next/link";
 import { Heart, ArrowLeft, MapPin } from "lucide-react";
 import { matches } from "@/features/client";
@@ -72,6 +73,7 @@ export default function Matches() {
           <Link href="/discover">Back to Discover</Link>
         </div>
       )}
+      <RestartDemo disabled={!rows} />
     </main>
   );
 }

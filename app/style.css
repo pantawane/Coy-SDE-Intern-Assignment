@@ -603,3 +603,4 @@ dialog h2 {
     animation-duration: 0s !important;
   }
 }
+.restart-demo { margin: 12px 0; } .restart-demo button { background: transparent; color: inherit; border: 0; text-decoration: underline; cursor: pointer; padding: 8px 0; }

@@ -2,8 +2,8 @@ import { test, expect } from "./fixture";
 import { randomUUID } from "node:crypto";
 test("reviewer walkthrough on desktop and phone, failed writes and final-card match", async ({
   page,
-  request,
 }) => {
+  const request = page.request;
   const first = await request.get("/feed");
   expect(first.headers()["cache-control"]).toBe("no-store");
   const original = (await first.json()).profiles;
@@ -138,7 +138,6 @@ test("reviewer walkthrough on desktop and phone, failed writes and final-card ma
 test("touch gestures scroll or swipe once, including recovery before the first write", async ({
   browser,
   baseURL,
-  request,
 }) => {
   const context = await browser.newContext({
     baseURL,
@@ -150,6 +149,7 @@ test("touch gestures scroll or swipe once, including recovery before the first w
     await context.addInitScript(() => {
       Object.defineProperty(crypto, "randomUUID", { value: undefined });
     });
+    const request = context.request;
     const page = await context.newPage();
     await page.goto("/discover");
     await expect(page.getByRole("heading", { name: /Anika,/ })).toBeVisible();
@@ -196,8 +196,8 @@ test("touch gestures scroll or swipe once, including recovery before the first w
 
 test("competing writes retain the first decision and stale cards reconcile", async ({
   page,
-  request,
 }) => {
+  const request = page.request;
   await page.goto("/discover");
   await expect(page.getByRole("heading", { name: /Anika,/ })).toBeVisible();
   const write = (decision: string) =>
@@ -211,4 +211,27 @@ test("competing writes retain the first decision and stale cards reconcile", asy
   expect((await (await request.get("/matches")).json()).matches).toHaveLength(
     like.ok() ? 1 : 0,
   );
+});
+
+test("reviewers keep separate decks and can restart independently", async ({ page, request }) => {
+  await page.goto("/discover");
+  await expect(page.getByRole("heading", { name: /Anika,/ })).toBeVisible();
+  await page.getByRole("button", { name: "Like", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("link", { name: "View matches" }).click();
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+
+  expect((await (await request.get("/feed")).json()).profiles).toHaveLength(30);
+  expect((await (await request.get("/matches")).json()).matches).toHaveLength(0);
+  await request.post("/swipe", { data: { profileId: "p3", decision: "like", requestId: randomUUID() } });
+
+  await page.reload();
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Restart my demo" }).click();
+  await expect(page.getByRole("heading", { name: /Anika,/ })).toBeVisible();
+  expect((await (await page.request.get("/feed")).json()).profiles).toHaveLength(30);
+  expect((await (await page.request.get("/matches")).json()).matches).toHaveLength(0);
+  expect((await (await request.get("/feed")).json()).profiles).toHaveLength(29);
+  expect((await (await request.get("/matches")).json()).matches[0].profile.id).toBe("p3");
 });
